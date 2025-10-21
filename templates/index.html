@@ -9,17 +9,14 @@
     <div class="container">
         <h1>Number Guessing Game 🎯</h1>
 
-        <!-- Start Page -->
         <div id="start-page">
             <label>Enter Your Name:</label>
-            <input type="text" id="playerName" placeholder="Your name" style="padding:8px; border-radius:6px; width:60%; margin-bottom:15px;">
-
+            <input type="text" id="userName" placeholder="Your Name">
             <label>Choose Maximum Number:</label>
             <input type="number" id="maxNumber" value="100" min="10">
             <button id="startBtn">Start Game</button>
         </div>
 
-        <!-- Game Page -->
         <div id="game-page" class="hidden">
             <h2 id="instruction"></h2>
             <div id="cardContainer"></div>
@@ -29,10 +26,8 @@
             </div>
         </div>
 
-        <!-- Result Page -->
         <div id="result-page" class="hidden">
             <h2 id="resultText"></h2>
-            <canvas id="confetti"></canvas>
             <button id="playAgainBtn">Play Again</button>
         </div>
     </div>

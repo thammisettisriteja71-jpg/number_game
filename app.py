@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify
 import sqlite3
+import os
 
 app = Flask(__name__)
 
@@ -26,18 +27,14 @@ def save_result():
     data = request.get_json()
     name = data.get("name")
     number = data.get("number")
-
     conn = sqlite3.connect("results.db")
     c = conn.cursor()
     c.execute("INSERT INTO results (name, number) VALUES (?, ?)", (name, number))
     conn.commit()
     conn.close()
-
     return jsonify({"status": "saved", "name": name, "number": number})
 
 if __name__ == "__main__":
     init_db()
-    import os
-    port = int(os.environ.get("PORT", 10000))
+    port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=True)
-

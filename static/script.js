@@ -2,7 +2,7 @@ let maxNumber;
 let cards = [];
 let answers = [];
 let currentCard = 0;
-let playerName = "";
+let userName = "";
 
 const startBtn = document.getElementById("startBtn");
 const yesBtn = document.getElementById("yesBtn");
@@ -15,15 +15,9 @@ noBtn.onclick = () => handleAnswer(false);
 playAgainBtn.onclick = () => location.reload();
 
 function startGame() {
-    playerName = document.getElementById("playerName").value.trim();
-    if (!playerName) {
-        alert("Please enter your name!");
-        return;
-    }
-
+    userName = document.getElementById("userName").value.trim() || "Player";
     maxNumber = parseInt(document.getElementById("maxNumber").value);
     cards = buildCards(maxNumber);
-
     document.getElementById("start-page").classList.add("hidden");
     document.getElementById("game-page").classList.remove("hidden");
     showCard();
@@ -45,21 +39,16 @@ function showCard() {
         finishGame();
         return;
     }
-
     const instruction = document.getElementById("instruction");
     instruction.textContent = `Is your number in this card? (Card ${currentCard + 1})`;
 
     const container = document.getElementById("cardContainer");
     container.innerHTML = "";
-
-    // Flip animation
-    container.classList.remove("flip");
-    void container.offsetWidth; // reset animation
-    container.classList.add("flip");
-
     cards[currentCard].forEach(num => {
         const div = document.createElement("div");
         div.textContent = num;
+        div.classList.add("flip");
+        setTimeout(() => div.classList.remove("flip"), 100); // flip animation
         container.appendChild(div);
     });
 }
@@ -75,62 +64,30 @@ function finishGame() {
     for (let i = 0; i < answers.length; i++) {
         if (answers[i]) guessed += 1 << i;
     }
-
     document.getElementById("game-page").classList.add("hidden");
     const resultPage = document.getElementById("result-page");
     resultPage.classList.remove("hidden");
-    document.getElementById("resultText").textContent = `🎉 ${playerName}, your number is ${guessed}!`;
+    document.getElementById("resultText").textContent = `🎉 ${userName}, your secret number is ${guessed}!`;
 
-    // Confetti effect 🎉
-    launchConfetti();
+    // Confetti effect
+    for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement("div");
+        confetti.style.position = "absolute";
+        confetti.style.width = "10px";
+        confetti.style.height = "10px";
+        confetti.style.backgroundColor = `hsl(${Math.random()*360}, 100%, 50%)`;
+        confetti.style.left = `${Math.random()*window.innerWidth}px`;
+        confetti.style.top = `${Math.random()*window.innerHeight}px`;
+        confetti.style.opacity = 0.8;
+        confetti.style.borderRadius = "50%";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3000);
+    }
 
-    // Save result to backend
+    // Save result
     fetch("/save_result", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: playerName, number: guessed })
+        body: JSON.stringify({ name: userName, number: guessed })
     });
-}
-
-// Confetti Animation
-function launchConfetti() {
-    const canvas = document.getElementById("confetti");
-    const ctx = canvas.getContext("2d");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-
-    const confettiCount = 150;
-    const confetti = [];
-
-    for (let i = 0; i < confettiCount; i++) {
-        confetti.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height - canvas.height,
-            r: Math.random() * 6 + 2,
-            d: Math.random() * confettiCount,
-            color: `hsl(${Math.random() * 360}, 70%, 60%)`,
-            tilt: Math.random() * 10 - 10
-        });
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        confetti.forEach(p => {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, false);
-            ctx.fillStyle = p.color;
-            ctx.fill();
-        });
-        update();
-    }
-
-    function update() {
-        confetti.forEach(p => {
-            p.y += Math.cos(p.d) + 1 + p.r / 2;
-            p.x += Math.sin(p.d);
-            if (p.y > canvas.height) p.y = -10;
-        });
-    }
-
-    setInterval(draw, 20);
 }
